@@ -307,5 +307,120 @@ changeRoleStage=function(j=0){const i=+document.querySelector('#roleStage').valu
 changeRoleSituation=function(){freeStart()};
 Object.assign(window,{simStart,simSend,changeRoleStage,changeRoleSituation});
 
+
+/* BRANCH 10문항 종합평가 + 상황별 대본집 */
+let branchExam=null;
+function branchPick(){
+ const pool=stageData.map((g,i)=>({i,j:Math.floor(Math.random()*g[1].length)}));
+ for(let k=pool.length-1;k>0;k--){const n=Math.floor(Math.random()*(k+1));[pool[k],pool[n]]=[pool[n],pool[k]]}
+ return pool.slice(0,10);
+}
+function branchStartExam(){
+ branchExam={questions:branchPick(),index:0,answers:[],finished:false};
+ branchExamPaint();
+}
+function branchExamPaint(){
+ const root=document.querySelector('#branchExamArea');if(!root||!branchExam)return;
+ if(branchExam.finished){branchExamResults();return}
+ const n=branchExam.index,p=branchExam.questions[n],d=unique[p.i][p.j],title=stageData[p.i][1][p.j];
+ root.innerHTML='<div class="tile"><b>문항 '+(n+1)+' / 10 · '+esc(stageData[p.i][0])+'</b><div class="bar" style="margin:12px 0"><div class="fill" style="width:'+(n*10)+'%"></div></div><h3>'+esc(title)+'</h3><p><b>고객:</b> '+esc(d[0])+'</p><p class="muted">이 고객에게 실제로 할 첫 답변을 작성하세요. 정답 문구를 외우기보다 상황을 확인하는 질문과 선택권을 담아보세요.</p></div><h3>내가 FC라면?</h3><textarea id="branchExamInput" placeholder="고객에게 실제로 할 말을 적어보세요. 최소 12자"></textarea><p id="branchExamError" class="muted"></p><button class="primary" onclick="branchExamNext()">'+(n===9?'평가 결과 보기':'답변 저장 · 다음 문항')+'</button><p class="muted">10문항을 모두 제출한 뒤 한 번에 평가합니다. 문제마다 상황이 다릅니다.</p>';
+}
+function branchExamNext(){
+ if(!branchExam||branchExam.finished)return;
+ const input=document.querySelector('#branchExamInput'),a=input.value.trim();
+ if(a.length<12){document.querySelector('#branchExamError').textContent='실제 대사를 12자 이상 작성해 주세요.';return}
+ const p=branchExam.questions[branchExam.index],type=simCategory(p.i);
+ const rule=freeRules[type],topics=rule.topics,question=freeAsk.test(a),empathy=freeEmp.test(a),choice=freeChoice.test(a),evidence=freeEvidence.test(a),bad=freeBad.test(a),relevance=topics.some(re=>re.test(a));
+ const dims=[empathy?2:0,Math.min(2,(question?1:0)+(relevance?1:0)),Math.max(0,(evidence?2:0)-(bad?2:0)),Math.max(0,(choice?2:0)-(bad?2:0)),Math.max(0,Math.min(2,(a.length>=35?1:0)+(relevance?1:0))-(bad?1:0))];
+ const total=dims.reduce((x,y)=>x+y,0);
+ branchExam.answers.push({text:a,dims,total,bad,i:p.i,j:p.j});
+ branchExam.index++;
+ if(branchExam.index===10)branchExam.finished=true;
+ branchExamPaint();
+}
+function branchExamResults(){
+ const root=document.querySelector('#branchExamArea');if(!root||!branchExam)return;
+ const answers=branchExam.answers,total=answers.reduce((a,b)=>a+b.total,0),names=['공감·경청','질문·니즈 파악','근거·위험 설명','고객 선택권','구체성·상황 적합성'];
+ const dims=names.map((name,k)=>({name,score:answers.reduce((a,b)=>a+b.dims[k],0)}));
+ const weakest=[...dims].sort((a,b)=>a.score-b.score).slice(0,2);
+ const rank=total>=85?'상급 실전형':total>=65?'성장형':total>=40?'기초 보완형':'입문 집중형';
+ root.innerHTML='<section><h2>10문항 종합평가 결과</h2><h2 style="font-size:34px">'+total+' / 100점</h2><p><b>'+rank+'</b> · 10문항 완료</p><p class="muted">브라우저 내 규칙 기반 연습 평가입니다. 실제 상담 능력이나 상품 설명의 법적 적합성을 완전히 검증하는 AI 평가는 아닙니다.</p>'+dims.map(d=>'<div style="margin:12px 0"><b>'+esc(d.name)+' · '+d.score+'/20</b><div class="bar"><div class="fill" style="width:'+(d.score*5)+'%"></div></div></div>').join('')+'<h3>다음에 집중할 역량</h3><p>'+weakest.map(d=>esc(d.name)).join(' · ')+'</p><h3>문항별 결과 및 대본 비교</h3>'+answers.map((a,k)=>{const title=stageData[a.i][1][a.j],d=unique[a.i][a.j],notes=[];if(a.dims[0]===0)notes.push('고객의 우려를 먼저 인정해 보세요.');if(a.dims[1]<2)notes.push('고객의 상황을 확인하는 구체적인 질문을 추가하세요.');if(a.dims[2]===0)notes.push('조건·비용·위험에 대한 근거를 확인하세요.');if(a.dims[3]===0)notes.push('상담과 결정의 선택권을 명확히 남기세요.');if(a.bad)notes.push('확정적 표현이나 압박 표현은 피하세요.');return '<details class="item"><summary><b>'+(k+1)+'번 · '+a.total*10+'/100 환산</b> · '+esc(title)+'</summary><p><b>고객:</b> '+esc(d[0])+'</p><p><b>내 답변:</b> '+esc(a.text)+'</p><p><b>참고 대사:</b> '+esc(d[1])+'</p><p class="muted">'+esc(notes.join(' ')||'질문과 선택권 표현이 포함되어 있습니다. 실제 고객 답변에 맞춰 조정해 보세요.')+'</p><button onclick="branchOpenScript('+a.i+','+a.j+')">이 상황 전체 대본 보기</button></details>'}).join('')+'<p><button class="primary" onclick="branchStartExam()">새로운 10문항 도전</button> <button onclick="branchCopyResults()">평가 요약 복사</button></p></section>';
+ try{localStorage.setItem('branch-last-exam',JSON.stringify({date:new Date().toISOString(),total,rank,dimensions:dims,questions:answers.map(a=>({title:stageData[a.i][1][a.j],score:a.total*10}))}))}catch(e){}
+}
+function branchCopyResults(){
+ if(!branchExam)return;
+ const a=branchExam.answers,score=a.reduce((s,x)=>s+x.total,0),lines=['BRANCH 10문항 종합평가','총점: '+score+'/100',...a.map((x,k)=>(k+1)+'. '+stageData[x.i][1][x.j]+' — '+(x.total*10)+'/100')];
+ const text=lines.join('\n');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>alert('평가 요약을 복사했습니다.')).catch(()=>prompt('아래 내용을 복사하세요.',text));else prompt('아래 내용을 복사하세요.',text);
+}
+function branchOpenScript(i,j){window.pbOpenScript={i,j};go('learn')}
+renderPractice60=function(){
+ ensureStarterTab();const app=document.querySelector('#app');
+ app.innerHTML='<section><h2>실전 롤플레잉 · 10문항 종합평가</h2><p class="muted">서로 다른 상황 10문항에 FC가 직접 답변합니다. 끝나면 100점 총점, 5개 역량별 점수, 문항별 피드백을 한 번에 제공합니다. 무료 · 결제 불필요.</p><div id="branchExamArea"></div></section>';
+ branchStartExam();
+};
+function branchScriptExtra(i,j){
+ const category=stageData[i][0],title=stageData[i][1][j],d=unique[i][j],type=simCategory(i),casual=/친구|동창|지인|선배|형제|친척/.test(title)&&!/고객/.test(title);
+ const ending=casual?'괜찮아. 네가 편할 때 이야기하자.':'네, 충분히 검토하신 뒤 결정하셔도 됩니다.';
+ const groups={
+ finance:[
+ ['고객','그런데 '+title+' 상황이면 어떤 점을 제일 조심해야 할까요?'],
+ ['FC','상품부터 정하기보다는 이 돈을 언제 쓸지, 중간에 인출해야 할 가능성이 있는지, 손실을 어느 정도 감당할 수 있는지 먼저 확인해야 해요. 지금 가장 중요한 기준은 무엇인가요?'],
+ ['고객','수익도 중요하지만 중간에 돈이 필요할까 봐 걱정돼요.'],
+ ['FC','그렇다면 유동성을 우선해서 비교해볼게요. 예금·ETF·보험은 원금 변동, 환율, 수수료, 해지 조건이 다릅니다. 어떤 선택도 수익을 보장하지 않으니 조건표를 함께 확인하죠.'],
+ ['고객','오늘 결정해야 하나요?'],
+ ['FC',ending+' 사용 시점과 위험·비용을 비교한 뒤 판단하시는 게 좋겠습니다.']
+ ],
+ recruit:[
+ ['고객','그런데 '+title+' 같은 경우 실제로 무엇부터 확인해야 할까요?'],
+ ['FC','우선 어떤 점이 가장 고민인지 듣고 싶어요. 일하는 방식, 수입 변동, 교육 과정, 고객 확보 중 어떤 부분이 가장 걸리세요?'],
+ ['고객','수입이 안정적이지 않거나 교육받고 그만두면 어쩌죠?'],
+ ['FC','그 부분은 반드시 확인해야 합니다. 수수료·환수·비용·교육 일정·위촉 조건을 자료로 안내받고, 실제 상담 업무도 참관해본 뒤 판단하는 게 좋겠어요.'],
+ ['고객','그럼 교육을 들으면 입사해야 하나요?'],
+ ['FC',ending+' 교육 참여와 위촉 여부는 별도로 확인하고, 조건을 이해한 뒤 선택하세요.']
+ ],
+ objection:[
+ ['고객','그런데 '+title+' 상황이라면 제 입장을 이해해주실 수 있나요?'],
+ ['FC','네. 말씀하신 이유를 무시하고 설득부터 하면 더 부담스러우실 것 같아요. 어떤 부분이 가장 불편했는지 여쭤봐도 될까요?'],
+ ['고객','좋은 점만 말하고 나중에 다른 이야기가 나올까 봐요.'],
+ ['FC','그 걱정은 타당합니다. 적용 조건과 제외되는 경우를 약관으로 확인하고, 불확실한 부분은 확인 후 다시 안내드리겠습니다.'],
+ ['고객','그럼 오늘은 여기까지만 할게요.'],
+ ['FC',ending+' 추가 연락을 원치 않으시면 연락하지 않겠습니다. 필요하실 때만 문의 주세요.']
+ ],
+ general:[
+ ['고객','그런데 '+title+' 상황에서 제일 중요한 건 뭔가요?'],
+ ['FC','제가 먼저 설명을 길게 하기보다 지금 가장 궁금하거나 걱정되는 부분을 듣는 게 우선입니다. 어떤 점을 확인하고 싶으세요?'],
+ ['고객','나중에 보장이 안 되거나 예상과 다르면 곤란하잖아요.'],
+ ['FC','맞습니다. 실제 적용 조건과 보장 제외 사항은 약관을 기준으로 확인해야 하고, 확인되지 않은 내용은 확답드리지 않겠습니다.'],
+ ['고객','일단 자료를 보고 생각해볼게요.'],
+ ['FC',ending+' 검토하시다가 이해되지 않는 내용이 있으면 질문해 주세요.']
+ ]
+ };
+ return groups[type];
+}
+getDialogue=function(i,j){
+ const d=unique[i][j],base=[['고객',d[0]],['FC',d[1]],['고객',d[2]],['FC',d[3]]];
+ if(d.length>=6)base.push(['고객',d[4]],['FC',d[5]]);
+ return base.concat(branchScriptExtra(i,j));
+};
+window.showStage=function(i,j){
+ window.pbCurrent={i,j};
+ const root=document.querySelector('#stageConversation');if(!root)return;
+ const title=stageData[i][1][j],dialog=getDialogue(i,j),type=simCategory(i);
+ const why=['고객의 시작 표현을 그대로 듣고 대화 목적을 파악합니다.','상품을 제안하기 전에 상황과 감정을 확인합니다.','고객의 경계·질문이 드러나는 지점입니다.','고객의 반응에 맞춰 압박 없이 응답합니다.','고객의 추가 고민을 확인합니다.','선택권과 사실 확인을 유지하며 응답합니다.','상황의 핵심 쟁점을 다시 짚습니다.','결정 기준을 확인하는 질문을 합니다.','실제 우려가 드러납니다.','근거·비용·제외 조건을 구체적으로 설명합니다.','고객의 의사결정 속도를 확인합니다.','동의받은 범위에서 마무리합니다.'];
+ root.innerHTML='<section style="margin-top:16px"><p class="tag">'+esc(stageData[i][0])+' · 실전 대본</p><h2>'+esc(title)+'</h2><p class="muted">고객 ↔ FC 전체 대화 '+dialog.length+'턴 · 위에서 아래로 읽으며 연습하세요. 대사는 상황에 맞게 조정해야 하는 교육용 예시입니다.</p><div class="tile"><b>대본 활용법</b><p>① 고객 역할과 FC 역할을 나눠 읽기 ② 고객 반응을 듣고 내 말로 바꿔보기 ③ 설명의 근거·위험·선택권 확인하기</p></div>'+dialog.map(([who,line],k)=>'<div class="tile" style="margin:10px 0;background:'+(who==='FC'?'#e9efff':'#f2f4f7')+'"><b>'+esc(who)+' · '+(k+1)+'번째 대사</b><p style="white-space:pre-wrap">'+esc(line)+'</p>'+(who==='FC'?'<details><summary>이 대사의 의도와 주의점</summary><p class="muted">'+esc(why[Math.min(k,why.length-1)])+'</p></details>':'')+'</div>').join('')+'<div class="tile"><b>상담 시 주의</b><p>'+esc(freeRules[type].caution)+'</p></div><p><button class="primary" onclick="branchOpenScriptPractice('+i+','+j+')">이 상황으로 10문항 평가 시작</button> <button onclick="branchCopyScript('+i+','+j+')">전체 대본 복사</button></p></section>';
+}
+function branchOpenScriptPractice(i,j){go('role')}
+function branchCopyScript(i,j){
+ const txt=stageData[i][1][j]+'\n\n'+getDialogue(i,j).map(([who,line])=>who+': '+line).join('\n\n');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>alert('대본을 복사했습니다.')).catch(()=>prompt('대본 복사',txt));else prompt('대본 복사',txt);
+}
+const oldRenderExpanded=renderExpandedSituations;
+renderExpandedSituations=function(){
+ oldRenderExpanded();
+ if(window.pbOpenScript){const p=window.pbOpenScript;window.pbOpenScript=null;document.querySelector('#stageSelect').value=p.i;updateStage();window.showStage(p.i,p.j)}
+};
+Object.assign(window,{branchStartExam,branchExamNext,branchCopyResults,branchOpenScript,branchOpenScriptPractice,branchCopyScript});
+
 })();
 </script></body></html>
