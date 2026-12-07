@@ -94,7 +94,7 @@ const i=+document.querySelector('#roleStage').value,j=+document.querySelector('#
 if(answer.length<12){box.innerHTML='<p>고객에게 말할 답변을 12자 이상 적어주세요.</p>';return}
 const checks=[{name:'공감과 존중',ok:/네|이해|그러|맞습|그럴|부담|걱정|말씀|좋아|괜찮/.test(answer),tip:'고객의 입장을 인정하는 문장으로 시작해보세요.'},{name:'상황 확인 질문',ok:/\?|까요|어떤|무엇|혹시|어느|이유|궁금|여쭤/.test(answer),tip:'고객이 그렇게 말한 이유를 묻는 질문을 추가해보세요.'},{name:'선택권 존중',ok:/괜찮|편하|원하|선택|동의|필요하|결정|천천히|부담 없/.test(answer),tip:'고객이 거절하거나 선택할 수 있다는 점을 표현해보세요.'},{name:'압박 표현 주의',ok:!/무조건|반드시|당장|꼭 가입|지금 가입|후회|100%/.test(answer),tip:'압박이나 단정으로 들릴 표현을 제거해보세요.'}];
 const good=checks.filter(x=>x.ok).map(x=>x.name),bad=checks.filter(x=>!x.ok).map(x=>x.tip);
-const stage=stageData[i][0],model=templates[stage].find(x=>x[0]==='FC')?.[1]||'고객님, 어떤 부분이 가장 궁금하신가요?';
+const stage=stageData[i][0],model=(templates[stage]||[]).find(x=>x[0]==='FC')?.[1]||'고객님, 어떤 부분이 가장 궁금하신가요?';
 const specific=stage==='첫 연락·지인'?'오랜만에 연락한 이유를 솔직하게 말하고, 가입 요청이 아니라는 점을 명확히 하세요.':stage==='약속 만들기'?'만남의 목적과 예상 시간을 밝히고 고객이 거절할 선택권을 주세요.':stage==='첫 상담·니즈 파악'?'상품보다 고객의 우선순위와 기존 보장을 먼저 확인하세요.':stage==='거절·반대'?'거절을 즉시 반박하지 말고 이유를 확인하세요.':stage==='소개·관계 관리'?'소개를 강요하거나 제3자의 동의 없이 연락처를 받지 마세요.':'약관, 고지의무, 사후 절차를 정확하게 안내하고 결과를 보장하지 마세요.';
 box.innerHTML='<div class="tile"><h3>내 답변 피드백 · '+checks.filter(x=>x.ok).length+'/4 항목</h3><p class="muted">무료 규칙 기반 문장 평가이며 AI가 의미 전체를 이해한 평가는 아닙니다.</p><b>잘한 점</b><p>'+esc(good.join(', ')||'실제 답변을 직접 작성했습니다.')+'</p><b>보완할 점</b><p>'+esc(bad.join(' ')||'기본 요소가 포함되어 있습니다. 상대의 다음 반응도 예상해보세요.')+'</p><b>상황별 해설</b><p>'+esc(specific)+'</p><b>수정 참고 예시</b><p>'+esc(model)+'</p><button onclick="document.querySelector(\'#roleAnswer\').focus()">내 답변 다시 수정하기</button></div>';
 }
