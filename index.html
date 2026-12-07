@@ -72,14 +72,8 @@ function ensureStarterTab(){const nav=document.querySelector('#nav');if(nav&&!na
 function conversationHTML(lines){return lines.map(([who,line])=>'<div class="tile" style="margin:10px 0;background:'+(who==='FC'?'#eaf0ff':'#f4f5f7')+'"><b>'+who+'</b><p style="margin:5px 0">'+esc(line)+'</p></div>').join('')}
 function renderExpandedSituations(){const app=document.querySelector('#app');app.innerHTML='<section><h2>상황별 대응 · 80가지</h2><p class="muted">첫 연락부터 계약 후 관리까지 8개 영역별 10가지 상황을 선택해 고객과 FC의 대화 흐름을 연습하세요.</p><select id="stageSelect" style="width:100%;padding:12px;border-radius:10px" onchange="updateStage()">'+stageData.map((s,i)=>'<option value="'+i+'">'+s[0]+' (10)</option>').join('')+'</select><div id="stageChoices" class="grid" style="margin-top:12px"></div><div id="stageConversation"></div></section>';ensureStarterTab();updateStage()}
 function updateStage(){let i=+document.querySelector('#stageSelect').value;document.querySelector('#stageChoices').innerHTML=stageData[i][1].map((v,j)=>'<button onclick="showStage('+i+','+j+')">'+esc(v)+'</button>').join('');showStage(i,0)}
-function showStage(i,j){
-window.pbCurrent={i,j};const stage=stageData[i][0],title=stageData[i][1][j],base=templates[stage],customer=title;
-const detail=document.querySelector('#stageConversation');if(!detail)return;
-const why=['고객의 첫 반응을 확인합니다. 즉시 설득하거나 반박하지 않는 것이 중요합니다.','FC의 첫 답변은 고객의 상황을 인정하고 대화 목적을 분명하게 설명하는 단계입니다.','고객이 걱정하거나 의심하는 지점을 확인합니다. 이 말에 따라 다음 질문이 달라져야 합니다.','FC는 고객의 우려를 해결하기 전에 필요한 정보를 질문하거나 선택권을 줍니다.','고객의 재반응을 통해 다음 행동에 동의했는지 확인합니다.','마지막에는 약속한 자료나 연락만 진행하고, 가입을 강요하지 않습니다.'];
-const lines=base.map(([who,line],k)=>'<div class="tile" style="margin:12px 0;background:'+(who==='FC'?'#eaf0ff':'#f4f5f7')+'"><b>'+who+'</b><p>'+esc(line)+'</p><details><summary style="cursor:pointer;font-size:13px;color:#344b8d">이 대화 해설 보기</summary><p class="muted">'+esc(why[Math.min(k,why.length-1)])+'</p></details></div>').join('');
-detail.innerHTML='<h3 id="scenarioTitle">'+esc(title)+'</h3><p class="muted">학습 목표: '+esc(title)+' 상황에서 상대의 실제 반응을 확인하며 대화를 이어갑니다.</p><div class="tile"><b>상황 설정</b><p>'+esc(customer)+'</p></div>'+lines+'<div class="tile"><b>핵심 해설</b><p>① 고객의 말부터 듣기 ② 이유를 질문하기 ③ 필요한 정보만 설명하기 ④ 동의받은 다음 행동으로 마무리하기</p><p class="muted">현재 대화는 영역별 공통 학습 예시입니다. 상황마다 완전히 다른 대화는 향후 확장할 예정입니다.</p></div><button class="primary" onclick="startScenarioPractice('+i+','+j+')">이 상황 직접 연습하기</button>';
-detail.scrollIntoView({behavior:'smooth',block:'start'});
-}
+function showStage(i,j){return window.showStage(i,j)}
+
 function startScenarioPractice(i,j){window.pbPending={i,j};go('role')}
 function renderPractice60(){
 ensureStarterTab();
@@ -88,7 +82,8 @@ app.innerHTML='<section><h2>롤플레잉 · 80가지 상황</h2><p class="muted"
 document.querySelector('#roleStage').value=pending.i;changeRoleStage(pending.j);window.pbPending=null;
 }
 function changeRoleStage(j=0){const i=+document.querySelector('#roleStage').value;document.querySelector('#roleSituation').innerHTML=stageData[i][1].map((x,n)=>'<option value="'+n+'">'+esc(x)+'</option>').join('');document.querySelector('#roleSituation').value=j;changeRoleSituation()}
-function changeRoleSituation(){const i=+document.querySelector('#roleStage').value,j=+document.querySelector('#roleSituation').value;document.querySelector('#roleCustomer').textContent=stageData[i][1][j];document.querySelector('#roleFeedback').innerHTML='';document.querySelector('#roleAnswer').value=''}
+function changeRoleSituation(){return window.changeRoleSituation()}
+
 function gradeRole60(){
 const i=+document.querySelector('#roleStage').value,j=+document.querySelector('#roleSituation').value,title=stageData[i][1][j],answer=document.querySelector('#roleAnswer').value.trim(),box=document.querySelector('#roleFeedback');
 if(answer.length<12){box.innerHTML='<p>고객에게 말할 답변을 12자 이상 적어주세요.</p>';return}
