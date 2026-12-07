@@ -122,5 +122,71 @@ el.scrollIntoView({behavior:'smooth',block:'start'});
 window.changeRoleSituation=function(){const i=+document.querySelector('#roleStage').value,j=+document.querySelector('#roleSituation').value;document.querySelector('#roleCustomer').textContent=unique[i][j][0];document.querySelector('#roleFeedback').innerHTML='';document.querySelector('#roleAnswer').value=''};
 const oldGrade=window.gradeRole60;
 window.gradeRole60=function(){oldGrade();const i=+document.querySelector('#roleStage').value,j=+document.querySelector('#roleSituation').value,box=document.querySelector('#roleFeedback');if(!box||!box.querySelector('.tile'))return;const dialogue=getDialogue(i,j);const reference=box.querySelector('b:last-of-type');if(reference&&reference.textContent.includes('수정 참고 예시')){const p=reference.nextElementSibling;if(p)p.textContent=dialogue[1][1]}};
+
+/* BRANCH interactive conversation simulator */
+let sim=null;
+const simEsc=esc;
+const simRisk=/무조건|반드시|100%|확정 수익|원금 보장|당장 가입|꼭 가입|무조건 돈|쉽게 돈|DB만 있으면|무조건 지급|절대 손해/;
+const simEmp=/이해|그렇|걱정|부담|말씀|그럴|공감|맞아|맞습|그러셨|그랬|충분|괜찮|힘들|중요/;
+const simAsk=/\\?|까요|어떤|무엇|왜|혹시|언제|어느|얼마|궁금|여쭤|어떻게|이유|계획/;
+const simChoice=/원하|편하|괜찮|결정|선택|동의|천천히|나중|필요할 때|부담 없|강요|중단|확인 후|상의/;
+const simEvidence=/약관|조건|비교|자료|확인|수치|비용|환율|위험|해지|환급|예산|목적|교육|수입|고지|동의|설명/;
+function simCategory(i){const c=stageData[i][0];return /리쿠르팅/.test(c)?'recruit':/저축|투자/.test(c)?'finance':/거절|반대/.test(c)?'objection':'general'}
+function simCustomerReply(answer,step){
+ const c=simCategory(sim.i),title=stageData[sim.i][1][sim.j],d=unique[sim.i][sim.j],q=simAsk.test(answer),choice=simChoice.test(answer),risky=simRisk.test(answer);
+ if(risky)return c==='recruit'?'그렇게 쉽게 수입이 보장된다고요? 실제 조건과 위험을 설명해주실 수 있나요?':c==='finance'?'원금이나 수익을 확실히 보장한다는 말인가요? 손해가 나면 어떻게 되죠?':'무조건 된다고 하시니까 오히려 불안한데요. 어떤 근거가 있나요?';
+ if(step===0)return q?d[2]:(c==='recruit'?'그런데 저는 이 일을 잘할 자신이 없어요. 실제로 뭘 해야 하죠?':c==='finance'?'그런데 손실 위험이나 중간에 돈이 필요하면 어떻게 되는지도 궁금해요.':'그런데 제가 왜 이걸 알아봐야 하는지 아직 잘 모르겠어요.');
+ if(step===1)return q?(c==='recruit'?'수입이 불안정하거나 아는 사람이 없으면 어떻게 해요?':c==='finance'?'이 돈은 나중에 꼭 써야 할 수도 있는데 어떤 기준으로 선택해야 할까요?':'그럼 실제로 제 상황에 맞는지 무엇부터 확인하면 좋을까요?'):(c==='recruit'?'좋은 얘기만 들리는 것 같은데 단점도 있나요?':c==='finance'?'좋은 점만 말씀하시는 것 같아요. 단점도 알려주세요.':'혹시 주의해야 할 조건도 있나요?');
+ if(step===2)return choice?'제가 지금 결정하지 않아도 되는 거죠?':(c==='recruit'?'부모님이나 가족이 반대하면 어떻게 하죠?':c==='finance'?'그럼 지금 바로 가입하거나 투자해야 하나요?':'생각할 시간을 갖고 싶은데 괜찮을까요?');
+ if(step===3)return c==='recruit'?'교육 비용과 중단 조건도 확인할 수 있나요?':c==='finance'?'원금 손실과 중도해지 조건을 비교해서 볼 수 있을까요?':'정확한 약관과 제외 조건을 확인할 수 있나요?';
+ return choice?'네, 자료를 먼저 보고 생각해볼게요.':'일단 더 생각해보고 싶어요.';
+}
+function simStart(){
+ const i=+document.querySelector('#roleStage').value,j=+document.querySelector('#roleSituation').value;
+ sim={i,j,step:0,turns:[],messages:[{who:'고객',text:unique[i][j][0]}],done:false};
+ simPaint();
+}
+function simPaint(){
+ const box=document.querySelector('#simChat');if(!box||!sim)return;
+ box.innerHTML=sim.messages.map((m,k)=>'<div class="tile" style="margin:9px 0;background:'+(m.who==='FC'?'#e8efff':'#f1f3f6')+'"><b>'+simEsc(m.who)+' · '+(k+1)+'</b><p style="white-space:pre-wrap">'+simEsc(m.text)+'</p></div>').join('');
+ const progress=document.querySelector('#simProgress');if(progress)progress.textContent=sim.done?'훈련 종료 · 평가 완료':'대화 '+(sim.step+1)+' / 5 · FC 답변을 입력하세요';
+ const input=document.querySelector('#simAnswer'),send=document.querySelector('#simSend');if(input)input.disabled=sim.done;if(send)send.disabled=sim.done;
+ if(sim.done)simGrade();
+ else if(input)input.focus();
+}
+function simSend(){
+ if(!sim||sim.done)return;const el=document.querySelector('#simAnswer'),answer=el.value.trim();
+ if(answer.length<8){document.querySelector('#simHint').textContent='실제로 말할 문장을 8자 이상 입력해 주세요.';return}
+ document.querySelector('#simHint').textContent='';
+ sim.turns.push(answer);sim.messages.push({who:'FC',text:answer});el.value='';
+ const reply=simCustomerReply(answer,sim.step);sim.messages.push({who:'고객',text:reply});sim.step++;
+ if(sim.step>=5)sim.done=true;
+ simPaint();
+}
+function simGrade(){
+ const out=document.querySelector('#simResult');if(!out||!sim)return;
+ const a=sim.turns,joined=a.join(' '),category=simCategory(sim.i),questions=a.filter(x=>simAsk.test(x)).length,empathy=a.filter(x=>simEmp.test(x)).length,choices=a.filter(x=>simChoice.test(x)).length,evidence=a.filter(x=>simEvidence.test(x)).length,risk=a.filter(x=>simRisk.test(x)).length;
+ const dims=[
+ ['공감·경청',Math.min(20,empathy*7), '상대의 감정이나 우려를 인정하는 표현을 사용하세요.'],
+ ['질문·니즈 파악',Math.min(20,questions*7),'예/아니요로 끝나지 않는 질문을 통해 목적과 걱정을 확인하세요.'],
+ ['설명·근거',Math.min(20,evidence*7),'조건·비용·약관·위험 등 검증 가능한 정보를 설명하세요.'],
+ ['선택권·비압박',Math.max(0,Math.min(20,choices*8)-risk*7),'고객이 거절하거나 생각할 수 있도록 선택권을 남기세요.'],
+ ['대화 지속·구체성',Math.min(20,a.filter(x=>x.length>=25).length*4),'한마디로 끝내지 말고 고객의 반응에 맞춰 구체적으로 답하세요.']
+ ];
+ const score=dims.reduce((sum,x)=>sum+x[1],0),best=dims.filter(x=>x[1]>=14).map(x=>x[0]),weak=dims.filter(x=>x[1]<14);
+ const model=unique[sim.i][sim.j][1];
+ const focus=category==='recruit'?'수입과 비용, 교육·위촉 조건, DB의 한계를 숨기지 않는 것이 중요합니다.':category==='finance'?'자금 목적과 사용 시점, 원금·환율·해지 위험을 구분해 설명해야 합니다.':'고객의 거절과 개인정보 선택권을 존중하고, 보장 여부는 약관을 확인해야 합니다.';
+ out.innerHTML='<section><h2>최종 롤플레잉 평가</h2><h3>'+score+' / 100점</h3><p class="muted">5번의 FC 답변을 바탕으로 표현 패턴을 점검한 규칙 기반 연습 점수입니다. 실제 상담 역량을 객관적으로 측정하거나 문맥을 완전히 이해한 AI 평가는 아닙니다.</p>'+dims.map(x=>'<div style="margin:12px 0"><b>'+x[0]+' · '+x[1]+'/20</b><div class="bar"><div class="fill" style="width:'+(x[1]*5)+'%"></div></div></div>').join('')+'<h3>잘한 점</h3><p>'+simEsc(best.length?best.join(', ')+' 요소를 대화에 담았습니다.':'끝까지 대화를 이어간 점이 좋습니다. 다음에는 고객의 우려를 더 구체적으로 확인해보세요.')+'</p><h3>우선 개선할 점</h3>'+weak.map(x=>'<p>• '+simEsc(x[0]+': '+x[2])+'</p>').join('')+'<p>'+simEsc(focus)+'</p><h3>첫 답변 참고 예시</h3><div class="tile"><p>'+simEsc(model)+'</p></div><h3>내 대화 복기</h3>'+a.map((x,k)=>'<details class="item"><summary>FC '+(k+1)+'번째 답변 확인</summary><p>'+simEsc(x)+'</p><p class="muted">'+simEsc(simRisk.test(x)?'압박·단정 표현이 있는지 수정해보세요.':!simAsk.test(x)?'고객의 생각을 확인하는 질문을 추가해보세요.':'질문을 활용했습니다. 고객의 답을 듣고 다음 대사를 조정해보세요.')+'</p></details>').join('')+'<p><button class="primary" onclick="simStart()">같은 상황 다시 도전</button></p></section>';
+ try{localStorage.setItem('branch-last-roleplay',JSON.stringify({title:stageData[sim.i][1][sim.j],score,date:new Date().toISOString(),dimensions:dims.map(x=>[x[0],x[1]])}))}catch(e){}
+}
+renderPractice60=function(){
+ ensureStarterTab();const pending=window.pbPending||window.pbCurrent||{i:0,j:0},app=document.querySelector('#app');
+ app.innerHTML='<section><h2>대화형 롤플레잉 · 120가지</h2><p class="muted">고객 역할이 답변에 반응합니다. 총 5번 대화한 뒤 100점 만점 평가를 받아보세요.</p><label>분야 선택</label><select id="roleStage" style="width:100%;padding:12px;margin:8px 0;border-radius:10px" onchange="changeRoleStage()">'+stageData.map((x,i)=>'<option value="'+i+'">'+simEsc(x[0])+'</option>').join('')+'</select><label>상황 선택</label><select id="roleSituation" style="width:100%;padding:12px;margin:8px 0;border-radius:10px" onchange="changeRoleSituation()"></select><p><button onclick="simStart()">새 시뮬레이션 시작</button></p><div id="simProgress" class="tag"></div><div id="simChat" style="margin-top:12px"></div><label>내가 FC라면 이렇게 말하겠습니다</label><textarea id="simAnswer" placeholder="고객에게 실제로 할 말을 입력하세요."></textarea><p id="simHint" class="muted"></p><button id="simSend" class="primary" onclick="simSend()">답변 전송 · 고객 반응 보기</button></section><div id="simResult"></div>';
+ document.querySelector('#roleStage').value=pending.i;changeRoleStage(pending.j);window.pbPending=null;
+};
+changeRoleStage=function(j=0){const i=+document.querySelector('#roleStage').value,sel=document.querySelector('#roleSituation');sel.innerHTML=stageData[i][1].map((x,n)=>'<option value="'+n+'">'+simEsc(x)+'</option>').join('');sel.value=j;changeRoleSituation()};
+changeRoleSituation=function(){simStart()};
+Object.assign(window,{simStart,simSend,changeRoleStage,changeRoleSituation});
+
 })();
 </script></body></html>
