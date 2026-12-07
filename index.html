@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>BRANCH | FC 실전 교육센터</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#172033;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;line-height:1.6}header{background:#111827;color:white;padding:26px 18px}header h1{margin:0;font-size:25px;letter-spacing:1px}header p{color:#cbd5e1;margin:6px 0 0}.wrap{max-width:840px;margin:auto;padding:18px}nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}button{cursor:pointer;font:inherit;border:0;border-radius:12px;padding:12px 15px;background:#e5e7eb;color:#111827}button.active,.primary{background:#172554;color:white}button:disabled{opacity:.5}section{background:white;padding:22px;border-radius:18px;box-shadow:0 4px 18px #1118270b;margin-bottom:16px}h2{font-size:21px;margin:0 0 10px}h3{font-size:17px;margin:20px 0 8px}.muted{color:#64748b}.tag{font-size:12px;background:#e8edff;color:#172554;padding:5px 9px;border-radius:99px}.item{border-top:1px solid #e5e7eb;padding:16px 0}.item:first-child{border:0}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.choices label{border:1px solid #d9dfeb;padding:8px 12px;border-radius:10px;cursor:pointer}.choices input{accent-color:#172554}input[type=text],textarea{width:100%;padding:13px;border:1px solid #d9dfeb;border-radius:10px;font:inherit}textarea{min-height:90px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.tile{padding:15px;background:#f6f8ff;border-radius:12px}.bar{height:9px;border-radius:10px;background:#e5e7eb;overflow:hidden}.fill{height:100%;background:#3346a5}footer{text-align:center;padding:30px;color:#64748b;font-size:12px}@media(max-width:600px){section{padding:17px}.wrap{padding:12px}header h1{font-size:22px}}</style></head><body><header><div class="wrap"><h1>BRANCH</h1><p>FC 실전 영업 교육센터 · 진단부터 실전 훈련까지</p></div></header><main class="wrap"><nav id="nav"></nav><div id="app"></div></main><footer>BRANCH · 교육용 자료 · 진단 결과는 현재 사용 중인 기기에만 저장됩니다.</footer><script>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>BRANCH | FC 실전 교육센터 · 10문항 평가 · 120개 대본</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#172033;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;line-height:1.6}header{background:#111827;color:white;padding:26px 18px}header h1{margin:0;font-size:25px;letter-spacing:1px}header p{color:#cbd5e1;margin:6px 0 0}.wrap{max-width:840px;margin:auto;padding:18px}nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}button{cursor:pointer;font:inherit;border:0;border-radius:12px;padding:12px 15px;background:#e5e7eb;color:#111827}button.active,.primary{background:#172554;color:white}button:disabled{opacity:.5}section{background:white;padding:22px;border-radius:18px;box-shadow:0 4px 18px #1118270b;margin-bottom:16px}h2{font-size:21px;margin:0 0 10px}h3{font-size:17px;margin:20px 0 8px}.muted{color:#64748b}.tag{font-size:12px;background:#e8edff;color:#172554;padding:5px 9px;border-radius:99px}.item{border-top:1px solid #e5e7eb;padding:16px 0}.item:first-child{border:0}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.choices label{border:1px solid #d9dfeb;padding:8px 12px;border-radius:10px;cursor:pointer}.choices input{accent-color:#172554}input[type=text],textarea{width:100%;padding:13px;border:1px solid #d9dfeb;border-radius:10px;font:inherit}textarea{min-height:90px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.tile{padding:15px;background:#f6f8ff;border-radius:12px}.bar{height:9px;border-radius:10px;background:#e5e7eb;overflow:hidden}.fill{height:100%;background:#3346a5}footer{text-align:center;padding:30px;color:#64748b;font-size:12px}@media(max-width:600px){section{padding:17px}.wrap{padding:12px}header h1{font-size:22px}}</style></head><body><header><div class="wrap"><h1>BRANCH</h1><p>FC 실전 영업 교육센터 · 진단부터 실전 훈련까지</p></div></header><main class="wrap"><nav id="nav"></nav><div id="app"></div></main><footer>BRANCH · 교육용 자료 · 진단 결과는 현재 사용 중인 기기에만 저장됩니다.</footer><script>
 const groups=[
 ["고객 발굴",["매주 신규 고객 접점을 계획한다","기존 고객에게 정기적으로 연락한다","고객의 관심사를 파악해 연락한다","연락 이유를 자연스럽게 설명한다","고객 소개를 요청할 기회를 만든다"]],
 ["약속 전환",["연락 목적을 한 문장으로 설명한다","상대의 상황에 맞는 만남 이유를 제시한다","거절 시 대체 일정을 제안한다","약속을 잡기 전에 니즈를 확인한다","만남 전 안내 메시지를 보낸다"]],
@@ -187,47 +187,6 @@ renderPractice60=function(){
 changeRoleStage=function(j=0){const i=+document.querySelector('#roleStage').value,sel=document.querySelector('#roleSituation');sel.innerHTML=stageData[i][1].map((x,n)=>'<option value="'+n+'">'+simEsc(x)+'</option>').join('');sel.value=j;changeRoleSituation()};
 changeRoleSituation=function(){simStart()};
 Object.assign(window,{simStart,simSend,changeRoleStage,changeRoleSituation});
-
-
-/* Optional secure AI mode; never store API keys in the browser */
-let aiBusy=false,aiMode=false;
-function aiEndpoint(){return (localStorage.getItem('branch-ai-endpoint')||'').replace(/\\/$/,'')}
-function aiConfigure(){const v=prompt('AI 서버 HTTPS 주소를 입력하세요. API 키가 아니라 서버 주소입니다.',aiEndpoint());if(v===null)return;if(v&&!/^https:\\/\\//.test(v)){alert('HTTPS 주소를 입력해 주세요.');return}if(v)localStorage.setItem('branch-ai-endpoint',v);else localStorage.removeItem('branch-ai-endpoint');aiMode=!!v;renderPractice60()}
-function aiToggle(){if(!aiEndpoint()){aiConfigure();return}aiMode=!aiMode;renderPractice60()}
-async function aiRequest(mode){
- const hist=sim.messages.filter(x=>x.who==='고객'||x.who==='FC').map(x=>({role:x.who==='FC'?'fc':'customer',text:x.text}));
- const res=await fetch(aiEndpoint()+'/api/roleplay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,scenario:stageData[sim.i][1][sim.j],category:stageData[sim.i][0],history:hist})});
- const obj=await res.json();if(!res.ok)throw Error(obj.error||'AI 연결 오류');return obj;
-}
-const offlineSimSend=simSend;
-simSend=async function(){
- if(!aiMode)return offlineSimSend();
- if(!sim||sim.done||aiBusy)return;
- const el=document.querySelector('#simAnswer'),answer=el.value.trim();
- if(answer.length<8){document.querySelector('#simHint').textContent='8자 이상 입력해 주세요.';return}
- aiBusy=true;document.querySelector('#simHint').textContent='AI 고객이 답변 중입니다…';
- sim.turns.push(answer);sim.messages.push({who:'FC',text:answer});el.value='';sim.step++;
- try{
- if(sim.step<5){const obj=await aiRequest('reply');sim.messages.push({who:'고객',text:obj.reply.slice(0,1000)})}
- else sim.done=true;
- simPaint();
- if(sim.done){document.querySelector('#simResult').innerHTML='<section><p>AI 코치가 전체 대화를 평가 중입니다…</p></section>';const obj=await aiRequest('grade');aiRenderGrade(obj.evaluation)}
- }catch(e){document.querySelector('#simHint').textContent='AI 연결 실패: '+e.message+' · 오프라인 모드로 전환해 다시 연습할 수 있습니다.';sim.messages.push({who:'고객',text:simCustomerReply(answer,sim.step-1)});if(sim.step>=5)sim.done=true;simPaint();if(sim.done)simGrade()}
- finally{aiBusy=false;if(!sim.done)document.querySelector('#simHint').textContent=''}
-};
-function aiRenderGrade(g){
- const out=document.querySelector('#simResult');if(!out)return;
- out.innerHTML='<section><h2>AI 코치 최종 평가</h2><h3>'+Number(g.score||0)+'/100점</h3><p class="muted">AI의 주관적 코칭 평가이며 실제 영업 성과나 금융상품 적합성을 보증하지 않습니다.</p>'+(g.criteria||[]).map(c=>'<div class="tile" style="margin:8px 0"><b>'+esc(c.name)+' · '+Number(c.score||0)+'/20</b><p>'+esc(c.reason||'')+'</p></div>').join('')+'<h3>잘한 점</h3>'+(g.strengths||[]).map(x=>'<p>• '+esc(x)+'</p>').join('')+'<h3>개선할 점</h3>'+(g.improvements||[]).map(x=>'<p>• '+esc(x)+'</p>').join('')+'<h3>수정 대사 예시</h3><div class="tile">'+esc(g.rewrite||'')+'</div><h3>다음 훈련 과제</h3><p>'+esc(g.nextPractice||'')+'</p><button class="primary" onclick="simStart()">같은 상황 다시 도전</button></section>';
-}
-const offlineRenderPractice=renderPractice60;
-renderPractice60=function(){
- offlineRenderPractice();
- const h=document.querySelector('#app section h2');
- if(h)h.insertAdjacentHTML('afterend','<div class="tile" style="margin:12px 0"><b>대화 엔진: '+(aiMode&&aiEndpoint()?'AI 고객':'오프라인 분기형')+'</b><p class="muted">AI 모드는 별도 서버 연결이 필요하며 사용량에 따라 비용이 발생합니다. 개인정보를 입력하지 마세요.</p><button onclick="aiToggle()">'+(aiMode?'오프라인 모드':'AI 모드')+'</button> <button onclick="aiConfigure()">AI 서버 주소 설정</button></div>');
-};
-const offlineSimStart=simStart;
-simStart=function(){offlineSimStart();if(aiMode&&aiEndpoint()){const hint=document.querySelector('#simHint');if(hint)hint.textContent='AI 고객과 대화 중 · 실제 고객 개인정보는 입력하지 마세요.'}};
-Object.assign(window,{simSend,simStart,aiToggle,aiConfigure});
 
 
 /* BRANCH 무료 고급 시뮬레이션 v2 — 외부 API 호출 없음 */
