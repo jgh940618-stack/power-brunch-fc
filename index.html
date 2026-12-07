@@ -188,5 +188,46 @@ changeRoleStage=function(j=0){const i=+document.querySelector('#roleStage').valu
 changeRoleSituation=function(){simStart()};
 Object.assign(window,{simStart,simSend,changeRoleStage,changeRoleSituation});
 
+
+/* Optional secure AI mode; never store API keys in the browser */
+let aiBusy=false,aiMode=false;
+function aiEndpoint(){return (localStorage.getItem('branch-ai-endpoint')||'').replace(/\\/$/,'')}
+function aiConfigure(){const v=prompt('AI 서버 HTTPS 주소를 입력하세요. API 키가 아니라 서버 주소입니다.',aiEndpoint());if(v===null)return;if(v&&!/^https:\\/\\//.test(v)){alert('HTTPS 주소를 입력해 주세요.');return}if(v)localStorage.setItem('branch-ai-endpoint',v);else localStorage.removeItem('branch-ai-endpoint');aiMode=!!v;renderPractice60()}
+function aiToggle(){if(!aiEndpoint()){aiConfigure();return}aiMode=!aiMode;renderPractice60()}
+async function aiRequest(mode){
+ const hist=sim.messages.filter(x=>x.who==='고객'||x.who==='FC').map(x=>({role:x.who==='FC'?'fc':'customer',text:x.text}));
+ const res=await fetch(aiEndpoint()+'/api/roleplay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,scenario:stageData[sim.i][1][sim.j],category:stageData[sim.i][0],history:hist})});
+ const obj=await res.json();if(!res.ok)throw Error(obj.error||'AI 연결 오류');return obj;
+}
+const offlineSimSend=simSend;
+simSend=async function(){
+ if(!aiMode)return offlineSimSend();
+ if(!sim||sim.done||aiBusy)return;
+ const el=document.querySelector('#simAnswer'),answer=el.value.trim();
+ if(answer.length<8){document.querySelector('#simHint').textContent='8자 이상 입력해 주세요.';return}
+ aiBusy=true;document.querySelector('#simHint').textContent='AI 고객이 답변 중입니다…';
+ sim.turns.push(answer);sim.messages.push({who:'FC',text:answer});el.value='';sim.step++;
+ try{
+ if(sim.step<5){const obj=await aiRequest('reply');sim.messages.push({who:'고객',text:obj.reply.slice(0,1000)})}
+ else sim.done=true;
+ simPaint();
+ if(sim.done){document.querySelector('#simResult').innerHTML='<section><p>AI 코치가 전체 대화를 평가 중입니다…</p></section>';const obj=await aiRequest('grade');aiRenderGrade(obj.evaluation)}
+ }catch(e){document.querySelector('#simHint').textContent='AI 연결 실패: '+e.message+' · 오프라인 모드로 전환해 다시 연습할 수 있습니다.';sim.messages.push({who:'고객',text:simCustomerReply(answer,sim.step-1)});if(sim.step>=5)sim.done=true;simPaint();if(sim.done)simGrade()}
+ finally{aiBusy=false;if(!sim.done)document.querySelector('#simHint').textContent=''}
+};
+function aiRenderGrade(g){
+ const out=document.querySelector('#simResult');if(!out)return;
+ out.innerHTML='<section><h2>AI 코치 최종 평가</h2><h3>'+Number(g.score||0)+'/100점</h3><p class="muted">AI의 주관적 코칭 평가이며 실제 영업 성과나 금융상품 적합성을 보증하지 않습니다.</p>'+(g.criteria||[]).map(c=>'<div class="tile" style="margin:8px 0"><b>'+esc(c.name)+' · '+Number(c.score||0)+'/20</b><p>'+esc(c.reason||'')+'</p></div>').join('')+'<h3>잘한 점</h3>'+(g.strengths||[]).map(x=>'<p>• '+esc(x)+'</p>').join('')+'<h3>개선할 점</h3>'+(g.improvements||[]).map(x=>'<p>• '+esc(x)+'</p>').join('')+'<h3>수정 대사 예시</h3><div class="tile">'+esc(g.rewrite||'')+'</div><h3>다음 훈련 과제</h3><p>'+esc(g.nextPractice||'')+'</p><button class="primary" onclick="simStart()">같은 상황 다시 도전</button></section>';
+}
+const offlineRenderPractice=renderPractice60;
+renderPractice60=function(){
+ offlineRenderPractice();
+ const h=document.querySelector('#app section h2');
+ if(h)h.insertAdjacentHTML('afterend','<div class="tile" style="margin:12px 0"><b>대화 엔진: '+(aiMode&&aiEndpoint()?'AI 고객':'오프라인 분기형')+'</b><p class="muted">AI 모드는 별도 서버 연결이 필요하며 사용량에 따라 비용이 발생합니다. 개인정보를 입력하지 마세요.</p><button onclick="aiToggle()">'+(aiMode?'오프라인 모드':'AI 모드')+'</button> <button onclick="aiConfigure()">AI 서버 주소 설정</button></div>');
+};
+const offlineSimStart=simStart;
+simStart=function(){offlineSimStart();if(aiMode&&aiEndpoint()){const hint=document.querySelector('#simHint');if(hint)hint.textContent='AI 고객과 대화 중 · 실제 고객 개인정보는 입력하지 마세요.'}};
+Object.assign(window,{simSend,simStart,aiToggle,aiConfigure});
+
 })();
 </script></body></html>
